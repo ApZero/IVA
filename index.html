@@ -124,19 +124,12 @@ input::placeholder{color:#B7AE98;}
 .calc-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:14.5px;}
 .calc-row + .calc-row{border-top:1px dotted var(--line);}
 .link-btn{background:none;border:none;color:var(--bronce);font-size:11.5px;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px;font-family:var(--font-sans);}
-.line-iva-input{max-width:140px;text-align:right;border-bottom:1.5px solid var(--bronce);}
 
 .suggestions-box{position:absolute;left:0;right:0;top:100%;margin-top:-2px;background:var(--white);border:1.5px solid var(--bronce);border-top:none;border-radius:0 0 10px 10px;box-shadow:0 6px 14px rgba(0,0,0,.14);z-index:30;max-height:190px;overflow-y:auto;}
 .suggestion-item{padding:10px 12px;font-size:14.5px;border-bottom:1px dotted var(--line);cursor:pointer;}
 .suggestion-item:last-child{border-bottom:none;}
 .suggestion-item:active{background:var(--paper);}
 
-.btn-add-line{display:block;width:100%;background:transparent;border:1.5px dashed var(--bronce);color:var(--bronce);padding:10px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;margin:2px 0 12px;font-family:var(--font-sans);}
-.btn-add-line:active{background:rgba(182,139,60,.1);}
-.line-row{border:1px solid var(--line);border-radius:10px;padding:10px 10px 2px;margin-bottom:10px;background:rgba(255,255,255,.5);}
-.line-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
-.line-num{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:700;}
-.line-remove{color:var(--rojo) !important;}
 
 .btn-primary,.btn-secondary,.btn-danger{
   display:inline-block;width:100%;text-align:center;padding:12px;border-radius:9px;font-size:15px;font-weight:700;
@@ -219,6 +212,24 @@ table.ledger-table tfoot td{font-weight:700;border-top:1.5px solid var(--bronce)
 .cdate{flex:0 0 92px;}
 .cdate input{font-size:11.5px;}
 
+/* ---------- Compact entry ---------- */
+.entry-card.compact{padding:10px 12px;margin-bottom:0;}
+.entry-card.compact .seg-control{margin-bottom:8px;}
+.entry-card.compact .seg-btn{padding:8px 6px;}
+.entry-card.compact .field{margin-bottom:8px;}
+.row-date-place{display:grid;grid-template-columns:7.6rem minmax(0,1fr);gap:10px;}
+.row-date-place input[type=date]{font-size:14px;min-width:0;}
+.amounts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.amounts-grid input{font-size:17px;text-align:right;}
+.quick-total{font-size:12.5px;color:var(--ink-soft);text-align:right;margin:0 0 8px;}
+
+/* ---------- Charts ---------- */
+.chart-box{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px 8px 6px;margin-bottom:6px;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-soft);margin:0 0 4px 4px;}
+.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+.chart-caption{font-size:11.5px;color:var(--ink-soft);min-height:16px;margin:2px 4px 0;line-height:1.35;}
+.chart-hit{cursor:pointer;}
+
 /* ---------- Tabbar ---------- */
 .tabbar{
   flex:0 0 auto;display:flex;background:var(--verde-oscuro);border-top:2px solid var(--bronce);
@@ -264,49 +275,42 @@ table.ledger-table tfoot td{font-weight:700;border-top:1.5px solid var(--bronce)
 
     <!-- ===================== REGISTRO ===================== -->
     <section id="view-registro" class="view active">
-      <div class="entry-card">
+      <div class="entry-card compact">
         <div class="seg-control" id="tipo-toggle">
           <button type="button" data-tipo="ingreso" class="seg-btn ingreso">↗ Ingreso</button>
           <button type="button" data-tipo="egreso" class="seg-btn egreso active">↙ Egreso</button>
         </div>
 
-        <form id="form-entry">
-          <input type="hidden" id="entry-id">
-
-          <label class="field">
-            <span>Fecha</span>
-            <input type="date" id="entry-fecha" required>
-          </label>
-
-          <label class="field" style="position:relative;">
-            <span id="entry-lugar-label">Proveedor / lugar</span>
-            <input type="text" id="entry-lugar" placeholder="Ej: Supermercado Salemma" autocomplete="off" required>
-            <div id="lugar-suggestions" class="suggestions-box hidden"></div>
-          </label>
-
-          <label class="field">
-            <span>Descripción (opcional)</span>
-            <input type="text" id="entry-desc" placeholder="Ej: compra de mercadería">
-          </label>
-
-          <label class="field">
-            <span>N° de factura / timbrado (opcional)</span>
-            <input type="text" id="entry-factura" placeholder="001-001-0000001">
-          </label>
-
-          <div id="lines-container"></div>
-          <button type="button" class="btn-add-line" id="btn-add-line">+ Agregar otra tasa (factura mixta)</button>
-
-          <div class="calc-box" id="lines-total-box">
-            <div class="calc-row"><strong>Total factura</strong><strong class="num" id="lines-total-monto">₲ 0</strong></div>
+        <form id="form-entry" autocomplete="off">
+          <div class="row-date-place">
+            <label class="field">
+              <span>Fecha</span>
+              <input type="date" id="entry-fecha" required>
+            </label>
+            <label class="field" style="position:relative;">
+              <span id="entry-lugar-label">Proveedor</span>
+              <input type="text" id="entry-lugar" placeholder="Ej: Supermercado Salemma" autocomplete="off" required>
+              <div id="lugar-suggestions" class="suggestions-box hidden"></div>
+            </label>
           </div>
+
+          <div class="amounts-grid">
+            <label class="field"><span>10%</span><input type="number" id="amt-10" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+            <label class="field"><span>5%</span><input type="number" id="amt-5" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+            <label class="field"><span>Exenta</span><input type="number" id="amt-0" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+          </div>
+          <div class="quick-total num" id="quick-total">Total ₲ 0 · IVA ₲ 0</div>
 
           <button type="submit" class="btn-primary" id="btn-guardar">Guardar</button>
           <button type="button" class="btn-danger hidden" id="btn-eliminar-entry" style="margin-top:8px;">Eliminar este registro</button>
           <button type="button" class="btn-secondary hidden" id="btn-cancelar-edit" style="margin-top:8px;">Cancelar edición</button>
         </form>
       </div>
+    </section>
 
+    <!-- ===================== FACTURAS ===================== -->
+    <section id="view-facturas" class="view">
+      <h2>Facturas del mes</h2>
       <div class="list-header">
         <button class="nav-arrow" id="reg-mes-prev">‹</button>
         <input type="month" id="registro-mes-filtro">
@@ -341,6 +345,11 @@ table.ledger-table tfoot td{font-weight:700;border-top:1.5px solid var(--bronce)
         </div>
       </div>
 
+      <h3 id="chart-title">Egresos</h3>
+      <div class="chart-box" id="chart-egresos"></div>
+      <h3>IVA a favor y en contra</h3>
+      <div class="chart-box" id="chart-iva"></div>
+
       <h3>Detalle por tasa</h3>
       <table class="ledger-table">
         <thead>
@@ -348,7 +357,7 @@ table.ledger-table tfoot td{font-weight:700;border-top:1.5px solid var(--bronce)
         </thead>
         <tbody id="resumen-breakdown-body"></tbody>
       </table>
-      <p class="hint">El IVA del 5% se calcula dividiendo el monto total entre 21 (no entre 6). Si tu contador usa otro criterio, podés editar el IVA manualmente en cada registro.</p>
+      <p class="hint">El IVA del 5% se calcula dividiendo el monto total entre 21 (no entre 6).</p>
     </section>
 
     <!-- ===================== IMPUESTOS ===================== -->
@@ -387,6 +396,7 @@ table.ledger-table tfoot td{font-weight:700;border-top:1.5px solid var(--bronce)
 
   <nav class="tabbar">
     <button class="tab-btn active" data-view="registro"><span class="tab-icon">📝</span><span>Registro</span></button>
+    <button class="tab-btn" data-view="facturas"><span class="tab-icon">🧾</span><span>Facturas</span></button>
     <button class="tab-btn" data-view="resumen"><span class="tab-icon">📊</span><span>Resumen</span></button>
     <button class="tab-btn" data-view="impuestos"><span class="tab-icon">🏛️</span><span>IVA</span></button>
     <button class="tab-btn" data-view="contador"><span class="tab-icon">🧮</span><span>Contador</span></button>
@@ -546,156 +556,78 @@ function emptyMonthData(p){
 /* ============================================================
    NAVIGATION
    ============================================================ */
+function showView(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(name==='facturas') renderRegistroList();
+  if(name==='resumen') renderResumen();
+  if(name==='impuestos') renderImpuestos();
+  if(name==='contador') renderContador();
+  const m = document.querySelector('main'); if(m) m.scrollTop = 0;
+}
 document.querySelectorAll('.tab-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('view-'+btn.dataset.view).classList.add('active');
-    if(btn.dataset.view==='resumen') renderResumen();
-    if(btn.dataset.view==='impuestos') renderImpuestos();
-    if(btn.dataset.view==='contador') renderContador();
-  });
+  btn.addEventListener('click', ()=>showView(btn.dataset.view));
 });
 
 /* ============================================================
-   REGISTRO — form state
+   REGISTRO — quick entry (fecha, lugar, 10% / 5% / exenta)
    ============================================================ */
 let currentTipo = 'egreso';
 let editingId = null;
-let formLines = [{ rate:10, monto:'', manual:false, ivaOverride:0 }];
+let editingOrig = null; // entry being edited: keeps desc/factura and manual IVA of older entries
+const RATES = [10,5,0];
 
 const elFecha = document.getElementById('entry-fecha');
 const elLugar = document.getElementById('entry-lugar');
 const elLugarLabel = document.getElementById('entry-lugar-label');
 const elLugarBox = document.getElementById('lugar-suggestions');
-const elDesc = document.getElementById('entry-desc');
-const elFactura = document.getElementById('entry-factura');
-const elLinesContainer = document.getElementById('lines-container');
-const elLinesTotal = document.getElementById('lines-total-monto');
+const elQuickTotal = document.getElementById('quick-total');
+const elAmt = { 10: document.getElementById('amt-10'), 5: document.getElementById('amt-5'), 0: document.getElementById('amt-0') };
 const elBtnEliminar = document.getElementById('btn-eliminar-entry');
 const elBtnCancelar = document.getElementById('btn-cancelar-edit');
 const elBtnGuardar = document.getElementById('btn-guardar');
 
 elFecha.value = todayStr();
 
+function rateLabelText(r){ return r===0 ? 'Exenta' : r+'%'; }
+
+function buildLines(){
+  const lines = [];
+  RATES.forEach(r=>{
+    const monto = Number(elAmt[r].value)||0;
+    if(monto<=0) return;
+    let iva = calcIVA(monto, r), manual = false;
+    if(editingOrig && r!==0){
+      const o = (editingOrig.lines||[]).filter(l=>l.rate===r);
+      const om = o.reduce((a,l)=>a+(Number(l.monto)||0),0);
+      if(o.some(l=>l.manual) && om===monto){ iva = o.reduce((a,l)=>a+(Number(l.iva)||0),0); manual = true; }
+    }
+    lines.push({ rate:r, monto, iva, manual });
+  });
+  return lines;
+}
+
+function updateQuickTotal(){
+  const lines = buildLines();
+  const total = lines.reduce((a,l)=>a+l.monto,0);
+  const iva = lines.reduce((a,l)=>a+l.iva,0);
+  elQuickTotal.textContent = `Total ${fmtGs(total)} · IVA ${fmtGs(iva)}`;
+}
+RATES.forEach(r=>elAmt[r].addEventListener('input', updateQuickTotal));
+
 document.getElementById('tipo-toggle').addEventListener('click', e=>{
   const btn = e.target.closest('.seg-btn'); if(!btn) return;
-  currentTipo = btn.dataset.tipo;
-  document.querySelectorAll('#tipo-toggle .seg-btn').forEach(b=>b.classList.toggle('active', b===btn));
-  elLugarLabel.textContent = currentTipo==='ingreso' ? 'Cliente / lugar' : 'Proveedor / lugar';
+  setTipo(btn.dataset.tipo);
   hideLugarSuggestions();
 });
-
-/* ---------- Multi-rate lines ---------- */
-function rateLabelText(r){ return r===0 ? 'Exenta' : r+'%'; }
-function lineIva(line){
-  if(line.rate===0) return 0;
-  if(line.manual) return Number(line.ivaOverride)||0;
-  return calcIVA(line.monto, line.rate);
-}
-function lineGravada(line){ return (Number(line.monto)||0) - lineIva(line); }
-
-function renderLines(){
-  elLinesContainer.innerHTML = formLines.map((line, i)=>{
-    const iva = lineIva(line);
-    const grav = lineGravada(line);
-    return `
-    <div class="line-row" data-idx="${i}">
-      ${formLines.length>1 ? `<div class="line-row-head"><span class="line-num">Tasa ${i+1}</span><button type="button" class="link-btn line-remove" data-idx="${i}">quitar</button></div>` : ''}
-      <div class="seg-control" data-line-rate="${i}">
-        <button type="button" class="seg-btn ${line.rate===10?'active':''}" data-rate="10" data-idx="${i}">10%</button>
-        <button type="button" class="seg-btn ${line.rate===5?'active':''}" data-rate="5" data-idx="${i}">5%</button>
-        <button type="button" class="seg-btn ${line.rate===0?'active':''}" data-rate="0" data-idx="${i}">Exenta</button>
-      </div>
-      <label class="field">
-        <span>Monto ${rateLabelText(line.rate)} (Gs.)</span>
-        <input type="number" min="0" step="1" inputmode="decimal" class="line-monto" data-idx="${i}" value="${line.monto}" placeholder="0">
-      </label>
-      <div class="calc-box">
-        <div class="calc-row">
-          <span>Gravada</span>
-          <span class="num" data-calc-gravada="${i}">${fmtGs(grav)}</span>
-        </div>
-        <div class="calc-row">
-          <span>IVA ${line.rate!==0 ? `<button type="button" class="link-btn line-manual-toggle" data-idx="${i}">${line.manual?'auto':'editar'}</button>` : ''}</span>
-          ${line.rate===0
-            ? `<span class="num">₲ 0</span>`
-            : (line.manual
-              ? `<input type="number" min="0" step="1" class="num line-iva-input" data-idx="${i}" value="${Math.round(iva)}">`
-              : `<span class="num" data-calc-iva="${i}">${fmtGs(iva)}</span>`)
-          }
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  updateLinesTotal();
+function setTipo(t){
+  currentTipo = t;
+  document.querySelectorAll('#tipo-toggle .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.tipo===t));
+  elLugarLabel.textContent = t==='ingreso' ? 'Cliente' : 'Proveedor';
 }
 
-function updateLineCalcDisplay(i){
-  const line = formLines[i];
-  const gEl = elLinesContainer.querySelector(`[data-calc-gravada="${i}"]`);
-  if(gEl) gEl.textContent = fmtGs(lineGravada(line));
-  const ivaEl = elLinesContainer.querySelector(`[data-calc-iva="${i}"]`);
-  if(ivaEl) ivaEl.textContent = fmtGs(lineIva(line));
-  updateLinesTotal();
-}
-
-function updateLinesTotal(){
-  const total = formLines.reduce((a,l)=>a+(Number(l.monto)||0),0);
-  elLinesTotal.textContent = fmtGs(total);
-}
-
-elLinesContainer.addEventListener('click', e=>{
-  const rateBtn = e.target.closest('[data-rate]');
-  if(rateBtn){
-    const idx = Number(rateBtn.dataset.idx);
-    formLines[idx].rate = Number(rateBtn.dataset.rate);
-    if(formLines[idx].rate===0) formLines[idx].manual = false;
-    renderLines();
-    return;
-  }
-  const manualBtn = e.target.closest('.line-manual-toggle');
-  if(manualBtn){
-    const idx = Number(manualBtn.dataset.idx);
-    const line = formLines[idx];
-    if(!line.manual) line.ivaOverride = Math.round(calcIVA(line.monto, line.rate));
-    line.manual = !line.manual;
-    renderLines();
-    return;
-  }
-  const removeBtn = e.target.closest('.line-remove');
-  if(removeBtn){
-    const idx = Number(removeBtn.dataset.idx);
-    formLines.splice(idx,1);
-    renderLines();
-    return;
-  }
-});
-
-elLinesContainer.addEventListener('input', e=>{
-  const idx = e.target.dataset.idx;
-  if(idx==null) return;
-  const i = Number(idx);
-  if(e.target.classList.contains('line-monto')){
-    formLines[i].monto = e.target.value;
-    updateLineCalcDisplay(i);
-  } else if(e.target.classList.contains('line-iva-input')){
-    formLines[i].ivaOverride = e.target.value;
-    updateLineCalcDisplay(i);
-  }
-});
-
-document.getElementById('btn-add-line').addEventListener('click', ()=>{
-  const used = formLines.map(l=>l.rate);
-  const candidates = [10,5,0].filter(r=>!used.includes(r));
-  formLines.push({ rate: candidates.length?candidates[0]:10, monto:'', manual:false, ivaOverride:0 });
-  renderLines();
-});
-
-renderLines();
-
-/* ---------- Razón social suggestions (custom dropdown — datalist is unreliable on Android Chrome) ---------- */
+/* ---------- Place suggestions (custom dropdown — datalist is unreliable on Android Chrome) ---------- */
 function currentPlacesArr(){ return currentTipo==='ingreso' ? placesIn : placesOut; }
 function hideLugarSuggestions(){ elLugarBox.classList.add('hidden'); elLugarBox.innerHTML=''; }
 function renderLugarSuggestions(){
@@ -712,6 +644,7 @@ elLugarBox.addEventListener('click', e=>{
   const item = e.target.closest('.suggestion-item'); if(!item) return;
   elLugar.value = item.dataset.value;
   hideLugarSuggestions();
+  elAmt[10].focus();
 });
 document.addEventListener('click', e=>{
   if(!e.target.closest('#entry-lugar') && !e.target.closest('#lugar-suggestions')) hideLugarSuggestions();
@@ -728,23 +661,19 @@ function addPlace(type, name){
 
 document.getElementById('form-entry').addEventListener('submit', e=>{
   e.preventDefault();
-  const lines = formLines.map(l=>({
-    rate: l.rate,
-    monto: Number(l.monto)||0,
-    iva: lineIva(l),
-    manual: l.rate===0 ? false : !!l.manual
-  })).filter(l=>l.monto>0);
-  if(!lines.length){ toast('Ingresá al menos un monto'); return; }
+  const lines = buildLines();
+  if(!lines.length){ toast('Ingresá al menos un monto'); elAmt[10].focus(); return; }
+  const wasEditing = !!editingId;
   const data = {
     id: editingId || uid(),
     type: currentTipo,
     date: elFecha.value,
     place: elLugar.value.trim(),
-    desc: elDesc.value.trim(),
-    factura: elFactura.value.trim(),
+    desc: editingOrig ? (editingOrig.desc||'') : '',
+    factura: editingOrig ? (editingOrig.factura||'') : '',
     lines
   };
-  if(editingId){
+  if(wasEditing){
     const idx = tx.findIndex(t=>t.id===editingId);
     if(idx>-1) tx[idx]=data;
   } else {
@@ -752,12 +681,13 @@ document.getElementById('form-entry').addEventListener('submit', e=>{
   }
   saveTx();
   addPlace(currentTipo, data.place);
-  toast(editingId? 'Registro actualizado' : 'Registro guardado');
-  resetForm();
+  toast(wasEditing ? 'Registro actualizado' : 'Guardado');
+  resetForm(wasEditing ? null : data.date);   // keep the date when entering several facturas in a row
   renderRegistroList();
+  if(wasEditing) showView('facturas');
 });
 
-elBtnCancelar.addEventListener('click', resetForm);
+elBtnCancelar.addEventListener('click', ()=>{ resetForm(); showView('facturas'); });
 elBtnEliminar.addEventListener('click', ()=>{
   if(!editingId) return;
   if(confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')){
@@ -765,20 +695,19 @@ elBtnEliminar.addEventListener('click', ()=>{
     saveTx();
     toast('Registro eliminado');
     resetForm();
-    renderRegistroList();
+    showView('facturas');
   }
 });
 
-function resetForm(){
+function resetForm(keepDate){
   editingId = null;
-  document.getElementById('form-entry').reset();
-  elFecha.value = todayStr();
-  currentTipo = 'egreso';
-  document.querySelectorAll('#tipo-toggle .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.tipo==='egreso'));
-  elLugarLabel.textContent = 'Proveedor / lugar';
+  editingOrig = null;
+  elLugar.value = '';
+  RATES.forEach(r=>{ elAmt[r].value = ''; });
+  elFecha.value = keepDate || todayStr();
+  setTipo('egreso');
   hideLugarSuggestions();
-  formLines = [{ rate:10, monto:'', manual:false, ivaOverride:0 }];
-  renderLines();
+  updateQuickTotal();
   elBtnEliminar.classList.add('hidden');
   elBtnCancelar.classList.add('hidden');
   elBtnGuardar.textContent = 'Guardar';
@@ -786,24 +715,24 @@ function resetForm(){
 
 function loadIntoForm(t){
   editingId = t.id;
-  currentTipo = t.type;
-  document.querySelectorAll('#tipo-toggle .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.tipo===t.type));
-  elLugarLabel.textContent = t.type==='ingreso' ? 'Cliente / lugar' : 'Proveedor / lugar';
+  editingOrig = t;
+  setTipo(t.type);
   hideLugarSuggestions();
   elFecha.value = t.date;
   elLugar.value = t.place;
-  elDesc.value = t.desc||'';
-  elFactura.value = t.factura||'';
-  formLines = (t.lines||[]).map(l=>({ rate:l.rate, monto:l.monto, manual: l.rate===0?false:!!l.manual, ivaOverride: Math.round(l.iva)||0 }));
-  if(!formLines.length) formLines = [{ rate:10, monto:'', manual:false, ivaOverride:0 }];
-  renderLines();
+  RATES.forEach(r=>{
+    const sum = (t.lines||[]).filter(l=>l.rate===r).reduce((a,l)=>a+(Number(l.monto)||0),0);
+    elAmt[r].value = sum>0 ? Math.round(sum) : '';
+  });
+  updateQuickTotal();
   elBtnEliminar.classList.remove('hidden');
   elBtnCancelar.classList.remove('hidden');
   elBtnGuardar.textContent = 'Guardar cambios';
-  document.querySelector('.entry-card').scrollIntoView({behavior:'smooth', block:'start'});
+  showView('registro');
 }
+updateQuickTotal();
 
-/* ---------- Registro list ---------- */
+/* ---------- Facturas list (own tab) ---------- */
 const elRegMesFiltro = document.getElementById('registro-mes-filtro');
 elRegMesFiltro.value = currentPeriod();
 elRegMesFiltro.addEventListener('change', renderRegistroList);
@@ -814,9 +743,12 @@ function renderRegistroList(){
   const period = elRegMesFiltro.value || currentPeriod();
   const list = tx.filter(t=>periodOf(t.date)===period).sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const container = document.getElementById('registro-list');
-  document.getElementById('registro-count').textContent = list.length ? `${list.length} registro(s) en ${periodLabel(period)}` : '';
+  const totIng = list.filter(t=>t.type==='ingreso').reduce((a,t)=>a+txMonto(t),0);
+  const totEgr = list.filter(t=>t.type==='egreso').reduce((a,t)=>a+txMonto(t),0);
+  document.getElementById('registro-count').textContent = list.length
+    ? `${list.length} registro(s) · Ingresos ${fmtGs(totIng)} · Egresos ${fmtGs(totEgr)}` : '';
   if(!list.length){
-    container.innerHTML = `<div class="empty-state">Sin registros en ${periodLabel(period)}.<br>Agregá un ingreso o egreso arriba.</div>`;
+    container.innerHTML = `<div class="empty-state">Sin facturas en ${periodLabel(period)}.</div>`;
     return;
   }
   container.innerHTML = list.map(t=>{
@@ -876,6 +808,90 @@ function setCard(id, value, opts){
   el.textContent = fmtGs(value);
 }
 
+/* ---------- Charts (inline SVG, no libraries) ---------- */
+const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fmtShort(n){
+  const a = Math.abs(n);
+  if(a>=1e6) return (Math.round(n/1e5)/10).toString().replace('.',',')+'M';
+  if(a>=1e3) return Math.round(n/1e3)+'k';
+  return String(Math.round(n));
+}
+function niceMax(v){
+  if(v<=0) return 4;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const f = v/p;
+  const nf = f<=1 ? 1 : f<=2 ? 2 : f<=4 ? 4 : f<=8 ? 8 : 10;
+  return nf*p;
+}
+function drawBarChart(el, labels, series, highlight){
+  const W=340, H=170, padL=38, padR=6, padT=8, padB=20;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const n=labels.length, S=series.length;
+  const max = niceMax(Math.max(0, ...series.flatMap(s=>s.values)));
+  const groupW = plotW/n;
+  const barW = Math.min(20, (groupW*0.78)/S);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" style="display:block">`;
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH*(1 - i/4);
+    svg += `<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" style="stroke:var(--line)" stroke-width="1"/>`;
+    svg += `<text x="${padL-4}" y="${y+3}" text-anchor="end" font-size="9" style="fill:var(--ink-soft)">${fmtShort(max*i/4)}</text>`;
+  }
+  if(highlight>=0 && highlight<n){
+    svg += `<rect x="${padL+highlight*groupW}" y="${padT}" width="${groupW}" height="${plotH}" fill="rgba(182,139,60,.16)"/>`;
+  }
+  for(let g=0; g<n; g++){
+    const gx = padL + g*groupW;
+    series.forEach((s,k)=>{
+      const h = (Number(s.values[g])||0)/max*plotH;
+      const x = gx + (groupW - barW*S)/2 + k*barW;
+      if(h>0) svg += `<rect x="${x.toFixed(1)}" y="${(padT+plotH-h).toFixed(1)}" width="${(barW-1).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" style="fill:${s.color}"/>`;
+    });
+    svg += `<text x="${gx+groupW/2}" y="${H-6}" text-anchor="middle" font-size="9" style="fill:var(--ink-soft)">${labels[g]}</text>`;
+    svg += `<rect class="chart-hit" data-g="${g}" x="${gx}" y="${padT}" width="${groupW}" height="${plotH+padB}" fill="transparent"/>`;
+  }
+  svg += `</svg>`;
+  const legend = `<div class="chart-legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`;
+  el.innerHTML = legend + svg + `<div class="chart-caption"></div>`;
+  const cap = el.querySelector('.chart-caption');
+  const pick = g=>{
+    if(g<0 || g>=n){ cap.textContent = 'Tocá una barra para ver los montos'; return; }
+    cap.textContent = labels[g] + ': ' + series.map(s=>`${s.name} ${fmtGs(s.values[g])}`).join(' · ');
+  };
+  el.onclick = e=>{ const hit = e.target.closest('.chart-hit'); if(hit) pick(Number(hit.dataset.g)); };
+  pick(highlight);
+}
+
+function renderCharts(map){
+  let labels=[], egr=[], cred=[], deb=[], highlight=-1, title;
+  if(resumenModo==='mes'){
+    const sel = elResumenMes.value || currentPeriod();
+    const year = sel.slice(0,4);
+    for(let m=1;m<=12;m++){
+      const d = map[year+'-'+String(m).padStart(2,'0')];
+      labels.push(MES_CORTO[m-1]);
+      egr.push(d?d.egresosTotal:0); cred.push(d?d.credito:0); deb.push(d?d.debito:0);
+    }
+    highlight = parseInt(sel.slice(5,7),10)-1;
+    title = 'Egresos por mes · ' + year;
+  } else {
+    const years = Array.from(new Set(Object.keys(map).map(p=>p.slice(0,4)))).sort();
+    if(!years.length) years.push(String(new Date().getFullYear()));
+    years.forEach(y=>{
+      let e=0,c=0,d=0;
+      Object.keys(map).filter(p=>p.startsWith(y+'-')).forEach(p=>{ e+=map[p].egresosTotal; c+=map[p].credito; d+=map[p].debito; });
+      labels.push(y); egr.push(e); cred.push(c); deb.push(d);
+    });
+    highlight = years.indexOf(elResumenAnio.value);
+    title = 'Egresos por año';
+  }
+  document.getElementById('chart-title').textContent = title;
+  drawBarChart(document.getElementById('chart-egresos'), labels, [{name:'Egresos', color:'var(--terracota)', values:egr}], highlight);
+  drawBarChart(document.getElementById('chart-iva'), labels, [
+    {name:'IVA a favor (crédito)', color:'var(--verde-medio)', values:cred},
+    {name:'IVA en contra (débito)', color:'var(--rojo)', values:deb}
+  ], highlight);
+}
+
 function renderResumen(){
   const map = computeResumenPorMes();
   let data, breakdown;
@@ -919,6 +935,8 @@ function renderResumen(){
     label.textContent = 'Sin saldo a pagar';
     document.getElementById('r-apagar').textContent = fmtGs(0);
   }
+
+  renderCharts(map);
 
   const tbody = document.getElementById('resumen-breakdown-body');
   const rateLabel = {10:'10%',5:'5%',0:'Exenta'};
